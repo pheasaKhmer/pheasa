@@ -498,3 +498,34 @@ def test_promote_allocation_adds_up():
         sizes = promote.allocate(count, shares)
         assert sum(sizes.values()) == count
         assert all(abs(sizes[s] - count * shares[s]) < 1 for s in shares)
+
+
+def test_spelling_drafts_from_pairs(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    spelling = load("draft_spelling_items")
+    ka, kha, ko, aa, khan = "ក", "ខ", "គ", "ា", "។"
+    khmer = "".join(map(chr, (0x1781, 0x17D2, 0x1798, 0x17C2, 0x179A)))  # README example
+    misordered = "".join(map(chr, (0x1781, 0x17C2, 0x17D2, 0x1798, 0x179A)))
+    pairs = tmp_path / "pairs.tsv"
+    pairs.write_text(
+        f"# comment\n{ka}{aa}\t{kha}{aa}\tconsonant\n{khmer}\t{misordered}\tencoding\nbad\n",
+        encoding="utf-8",
+    )
+    valid, problems = spelling.read_pairs(pairs)
+    assert valid == [(ka + aa, kha + aa, "consonant")]
+    assert [p.split(":")[0] for p in problems] == ["line 3", "line 4"]
+    one = ko * 6 + ka + aa + ko * 3  # the correct form once
+    twice = ka + aa + ko * 6 + ka + aa  # twice: skipped
+    has_wrong = ko * 6 + ka + aa + kha + aa  # misspelling already there: skipped
+    where = {"source": "https://example.org", "license": "CC-BY-4.0", "retrieved": "2026-11-23"}
+    text = khan.join([one, twice, has_wrong]) + khan
+    records = spelling.drafts(valid, [(text, where)], total=10, per_pair=3, seed=1)
+    assert [(r["input"]["sentence"], r["reference"]) for r in records] == [
+        (ko * 6 + kha + aa + ko * 3 + khan, one + khan)  # sentences keep their khan
+    ]
+    assert records[0]["item_type"] == "consonant" and records[0]["verified"] is False
+    dropped = [(ka + aa + ko, ka + aa, "dropped")]  # the misspelling is inside the word
+    records = spelling.drafts(dropped, [(one + khan, where)], total=10, per_pair=3, seed=1)
+    assert [r["input"]["sentence"] for r in records] == [ko * 6 + ka + aa + ko * 2 + khan]
+    with pytest.raises(SystemExit):
+        spelling.main([str(pairs), "--golden", "g.jsonl", "--out", str(tmp_path / "x.jsonl")])
