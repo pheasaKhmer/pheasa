@@ -71,6 +71,50 @@ def test_option_example(options, source, expected):
     assert normalize(source, **options) == expected
 
 
+BOM = "﻿"
+
+
+# Q-021: an option that removes characters in front of a BOM makes that BOM leading.
+@pytest.mark.xfail(strict=True, reason="Q-021: rule 1.1 runs before Stage 4")
+@pytest.mark.parametrize(
+    ("options", "source", "expected"),
+    [
+        # The Hypothesis counterexample of test_idempotent_with_options
+        ({"zwsp": "strip"}, ZWSP + BOM, ""),
+        ({"zwsp": "strip"}, ZWSP + BOM + "a", "a"),
+        ({"zwsp": "strip"}, BOM + ZWSP + BOM + ZWSP + "a", "a"),
+        ({"fold_deprecated": True}, cps(0x17B4, 0xFEFF, 0x1780), cps(0x1780)),
+        (
+            {"zwsp": "strip", "fold_deprecated": True},
+            cps(0x17B5, 0x200B, 0xFEFF, 0x1780),
+            cps(0x1780),
+        ),
+    ],
+)
+def test_option_exposes_leading_bom(options, source, expected):
+    once = normalize(source, **options)
+    assert once == expected
+    assert normalize(once, **options) == once
+
+
+@pytest.mark.parametrize(
+    ("options", "source"),
+    [
+        # A space is text, so a BOM after it is not leading (rule 1.2)
+        ({"zwsp": "space"}, ZWSP + BOM + "a"),
+        ({"digits": "ascii"}, cps(0x17E0, 0xFEFF)),
+        ({"digits": "khmer"}, "0" + BOM),
+        ({"fold_deprecated": True}, cps(0x17A3, 0xFEFF)),
+        # ZWSP is kept by default, so it still stands in front of the BOM
+        ({"fold_deprecated": True}, cps(0x17B5, 0x200B, 0xFEFF)),
+    ],
+)
+def test_option_keeps_bom_after_text(options, source):
+    once = normalize(source, **options)
+    assert BOM in once
+    assert normalize(once, **options) == once
+
+
 @pytest.mark.parametrize(
     ("option", "value"),
     [("zwsp", "remove"), ("zwsp", None), ("digits", "latin"), ("digits", True)],
