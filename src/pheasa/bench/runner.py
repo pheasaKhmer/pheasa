@@ -11,11 +11,12 @@ from pathlib import Path
 from pheasa.bench.cache import ResponseCache, cache_key
 from pheasa.bench.metrics import boundary_f1, choice, chrf, exact
 from pheasa.bench.providers import Provider
-from pheasa.bench.stats import bootstrap_ci
+from pheasa.bench.stats import bootstrap_ci, paired_difference_ci
 
 __all__ = ["BudgetExceeded", "Estimate", "Task", "estimate", "load_items", "load_task", "run"]
 
-SCORERS: dict[str, Callable[[str, str], float]] = {
+# Each scorer is (prediction, reference, normalized=True) -> score; see metrics.py.
+SCORERS: dict[str, Callable[..., float]] = {
     "exact": exact,
     "choice": choice,
     "chrf": chrf,
@@ -142,6 +143,9 @@ def run(
                 "id": item["id"],
                 "response": entry["response"],
                 "score": max(score(entry["response"], ref) for ref in references(item)),
+                "score_raw": max(
+                    score(entry["response"], ref, normalized=False) for ref in references(item)
+                ),
                 "cached": cached,
                 "usd": cost,
             }
@@ -150,5 +154,22 @@ def run(
 
 
 def summarize(results: list[dict]) -> dict:
-    mean, low, high = bootstrap_ci([r["score"] for r in results])
-    return {"items": len(results), "mean": mean, "ci95": [low, high]}
+    """Mean score with its 95% interval, and what normalization changed.
+
+    `mean_raw` scores the same responses without `pheasa.normalize`; `rescued` counts
+    the items that score higher with it (for exact match: answers that are right but
+    typed in another encoding); `gain` is the paired mean difference with its interval.
+    """
+    scores = [r["score"] for r in results]
+    raw = [r.get("score_raw", r["score"]) for r in results]
+    mean, low, high = bootstrap_ci(scores)
+    gain, gain_low, gain_high = paired_difference_ci(scores, raw)
+    return {
+        "items": len(results),
+        "mean": mean,
+        "ci95": [low, high],
+        "mean_raw": sum(raw) / len(raw),
+        "rescued": sum(s > r for s, r in zip(scores, raw, strict=True)),
+        "gain": gain,
+        "gain_ci95": [gain_low, gain_high],
+    }

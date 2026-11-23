@@ -56,7 +56,10 @@ budget are `pheasa bench` features.
 ## Scoring
 
 Every scorer compares text after `pheasa.normalize`, so encoding variants never count
-as errors. Scores are means with 95% bootstrap confidence intervals. With about 100 items
+as errors. Each result also has `score_raw`, the same scorer without
+`pheasa.normalize`, as a plain exact-match evaluation would compare strings. The summary
+reports the raw mean and how many items score higher only after normalization, with a
+paired confidence interval for the difference (the analysis in `SCOPE.md`). Scores are means with 95% bootstrap confidence intervals. With about 100 items
 per task, many differences between models will not be significant, and results say so.
 
 | Scorer | Used for |

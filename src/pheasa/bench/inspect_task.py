@@ -33,7 +33,8 @@ def pheasa_scorer(name: str):
     async def score(state: TaskState, target: Target) -> Score:
         answer = state.output.completion
         value = max(score_one(answer, reference) for reference in target.target)
-        return Score(value=value, answer=answer)
+        raw = max(score_one(answer, reference, normalized=False) for reference in target.target)
+        return Score(value=value, answer=answer, metadata={"score_raw": raw})
 
     return score
 

@@ -132,6 +132,10 @@ def _bench_command(args: argparse.Namespace) -> int:
             f"score {summary['mean']:.3f} (95% CI {low:.3f} to {high:.3f}) "
             f"over {summary['items']} items; spent ${spent:.4f}"
         )
+        print(
+            f"without pheasa.normalize: score {summary['mean_raw']:.3f}; "
+            f"{summary['rescued']} items score higher only after normalization"
+        )
     return status
 
 
