@@ -73,7 +73,8 @@ per task, many differences between models will not be significant, and results s
 
 - An item enters a test split only with `verified_by` and `verified_at`
   (`scripts/validate_items.py`). Draft items go to `drafts/` and only a person promotes
-  them.
+  them, with `scripts/promote_drafts.py` and the summary from a review page; it splits kept
+  items into dev, test and held-out, stratified by item type.
 - Every test-split file starts with the canary from `CANARY` as a header line,
   `{"canary": "..."}`. The canary is fixed and never regenerated; a test pins it.
 - Changing a task's prompt requires a new version (checked by `make check`) and a
