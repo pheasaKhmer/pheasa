@@ -148,21 +148,24 @@ def build_report(
     _option_table(zwsp, digits, fold_deprecated)  # validates the option values
     pieces = [_Piece(i, i + 1, ch) for i, ch in enumerate(text)]
 
-    # Rule 1.1
-    leading = len(text) - len(text.lstrip(BOM)) if start_of_text else 0
-    for piece in pieces[:leading]:
-        piece.text, piece.rules = "", ["1.1"]
-
     # Stage 4, one table per option so that each change names its option
     tables = [
         ("4.zwsp", _ZWSP_TABLES[zwsp]),
         ("4.digits", _DIGIT_TABLES[digits]),
         ("4.deprecated", _DEPRECATED_TABLE if fold_deprecated else {}),
     ]
-    for piece in pieces[leading:]:
+    for piece in pieces:
         for rule, table in tables:
             if ord(piece.text) in table:
                 piece.text, piece.rules = table[ord(piece.text)] or "", [rule]
+                break
+
+    # Rule 1.1, after Stage 4: skip the characters an option removed
+    if start_of_text:
+        for piece in pieces:
+            if piece.text == BOM:
+                piece.text, piece.rules = "", ["1.1"]
+            elif piece.text:
                 break
 
     # Rule 1.3

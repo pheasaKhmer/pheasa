@@ -122,7 +122,6 @@ def test_report_example():
     assert report.issues == ()
 
 
-@pytest.mark.xfail(strict=True, reason="Q-021: rule 1.1 runs before Stage 4")
 def test_report_names_rule_1_1_for_bom_exposed_by_an_option():
     text = cps(0x200B, 0xFEFF, 0x17B4, 0xFEFF, 0x1780)
     report = normalize(text, report=True, zwsp="strip", fold_deprecated=True)

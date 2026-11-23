@@ -3,7 +3,7 @@
 import unicodedata
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 from test_normalize import (
     BASE_SET,
@@ -75,7 +75,6 @@ BOM = "﻿"
 
 
 # Q-021: an option that removes characters in front of a BOM makes that BOM leading.
-@pytest.mark.xfail(strict=True, reason="Q-021: rule 1.1 runs before Stage 4")
 @pytest.mark.parametrize(
     ("options", "source", "expected"),
     [
@@ -134,6 +133,10 @@ def test_defaults_keep_zwsp_digits_and_deprecated_characters(text):
 
 @settings(max_examples=1000)
 @given(option_text, options)
+@example(
+    "\u200b\ufeff",
+    {"zwsp": "strip", "digits": "keep", "fold_deprecated": False, "preserve_coeng_da": False},
+)
 def test_idempotent_with_options(text, opts):
     once = normalize(text, **opts)
     assert normalize(once, **opts) == once

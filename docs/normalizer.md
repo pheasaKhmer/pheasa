@@ -58,7 +58,7 @@ On the command line: `--zwsp`, `--digits`, `--fold-deprecated`, `--preserve-coen
 - **No lost consonants.** Syllables are never merged, split or reordered, and base
   consonants are never removed. Folds replace marks with visually identical
   equivalents (and coeng da with coeng ta); only the options remove characters.
-- **Versioned.** `pheasa.NORMALIZATION_VERSION` (currently `"1"`) names the rule set.
+- **Versioned.** `pheasa.NORMALIZATION_VERSION` (currently `"2"`) names the rule set.
   Any change to output for any input gets a new version, so hashes of normalized text
   stay comparable within a version. Store the version next to anything you hash.
 

@@ -32,7 +32,7 @@ The options are the Python keyword arguments, all off by default:
 
 ## Same output as Python
 
-The Python implementation is the reference, and `NORMALIZATION_VERSION` (`"1"`) names
+The Python implementation is the reference, and `NORMALIZATION_VERSION` (`"2"`) names
 the output of both. The tests require identical output on 24,540 inputs, each under all
 36 combinations of options: every golden fixture, every Khmer character in a few
 contexts, and text generated from the alphabets of the Python property tests. The cases

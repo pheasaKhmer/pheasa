@@ -20,7 +20,7 @@ DigitsOption = Literal["keep", "khmer", "ascii"]
 
 # Names the rule set in spec/normalization.md. Any change to the output for any input
 # needs a new version, a CHANGELOG entry and a DECISIONS entry (D-013).
-NORMALIZATION_VERSION = "1"
+NORMALIZATION_VERSION = "2"
 
 BOM = "\ufeff"
 COENG = "\u17d2"
@@ -137,12 +137,13 @@ def _option_table(zwsp: str, digits: str, fold_deprecated: bool) -> dict[int, st
 
 
 def _pre_clean(text: str, table: dict[int, str | None], *, start_of_text: bool = True) -> str:
-    # Rule 1.1: a leading byte order mark (or a run of them) is not text.
-    # Source: TUS 18.0 §23.8
-    if start_of_text:
-        text = text.lstrip(BOM)
     # Stage 4 runs here so that its output is normalized like any other text.
     text = text.translate(table)
+    # Rule 1.1: a leading byte order mark (or a run of them) is not text. It runs after
+    # Stage 4, so a BOM is leading if only characters an option removes come before it.
+    # Stage 4 never makes or changes a BOM. Source: TUS 18.0 §23.8
+    if start_of_text:
+        text = text.lstrip(BOM)
     # Rule 1.3. Source: UAX #15
     return unicodedata.normalize("NFC", text)
 
