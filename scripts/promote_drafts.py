@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=Path("."))
     args = parser.parse_args(argv)
     date.fromisoformat(args.verified_at)
-    shares = dict(zip(SPLITS, map(float, args.shares.split(",")), strict=True))
+    shares: dict[str, float] = dict(zip(SPLITS, map(float, args.shares.split(",")), strict=True))
     if abs(sum(shares.values()) - 1) > 1e-9:
         parser.error("--shares must add up to 1")
     if not (args.root / "bench" / "tasks" / f"{args.task}.toml").is_file():
@@ -105,7 +105,9 @@ def main(argv: list[str] | None = None) -> int:
 
     folder = args.root / "bench" / "items" / args.task
     existing = {split: read_jsonl(folder / f"{split}.jsonl") for split in SPLITS}
-    promoted_before = {item.get("draft_id") for rows in existing.values() for item in rows}
+    promoted_before = {
+        item["draft_id"] for rows in existing.values() for item in rows if "draft_id" in item
+    }
     repeated = sorted(item["id"] for item in keep if item["id"] in promoted_before)
     if repeated:
         print(f"already promoted: {', '.join(repeated)}", file=sys.stderr)

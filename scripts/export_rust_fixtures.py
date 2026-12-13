@@ -26,20 +26,24 @@ import sys
 import unicodedata
 from collections.abc import Callable, Iterable
 from pathlib import Path
+from typing import Any, cast
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tests"))
 import test_normalize as tn
 import test_options as to
 
 from pheasa import NORMALIZATION_VERSION, normalize
+from pheasa.normalize import DigitsOption, ZwspOption
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "rust" / "tests" / "fixtures" / "parity.tsv"
 SEED = "pheasa-rust-parity"
 
-ZWSP_VALUES = ("keep", "strip", "space")
-DIGIT_VALUES = ("keep", "khmer", "ascii")
-DEFAULTS = ("keep", "keep", False, False)
+Combo = tuple[ZwspOption, DigitsOption, bool, bool]
+
+ZWSP_VALUES: tuple[ZwspOption, ...] = ("keep", "strip", "space")
+DIGIT_VALUES: tuple[DigitsOption, ...] = ("keep", "khmer", "ascii")
+DEFAULTS: Combo = ("keep", "keep", False, False)
 ASCII_DIGITS = frozenset("0123456789")
 KHMER_DIGITS = frozenset(to.KHMER_DIGITS)
 DEPRECATED = frozenset(to.DEPRECATED)
@@ -184,14 +188,14 @@ def character_inputs() -> list[str]:
     return [context.format(ch) for ch in sorted(alphabet) for context in contexts]
 
 
-def option_values(text: str) -> list[Iterable[object]]:
+def option_values(text: str) -> list[Iterable[Any]]:
     """The values of each option that can change the output for `text`.
 
     Stage 4 substitutes single characters, and rule 3.8 needs U+17D2 and U+178A, so an
     option whose characters do not occur in the input has no effect.
     """
     chars = set(text)
-    digits = ["keep"]
+    digits: list[DigitsOption] = ["keep"]
     if chars & ASCII_DIGITS:
         digits.append("khmer")
     if chars & KHMER_DIGITS:
@@ -204,7 +208,9 @@ def option_values(text: str) -> list[Iterable[object]]:
     ]
 
 
-def run(text: str, zwsp: str, digits: str, fold_deprecated: bool, preserve: bool) -> str:
+def run(
+    text: str, zwsp: ZwspOption, digits: DigitsOption, fold_deprecated: bool, preserve: bool
+) -> str:
     return normalize(
         text,
         zwsp=zwsp,
@@ -214,7 +220,9 @@ def run(text: str, zwsp: str, digits: str, fold_deprecated: bool, preserve: bool
     )
 
 
-def option_code(zwsp: str, digits: str, fold_deprecated: bool, preserve: bool) -> str:
+def option_code(
+    zwsp: ZwspOption, digits: DigitsOption, fold_deprecated: bool, preserve: bool
+) -> str:
     return (
         f"{ZWSP_VALUES.index(zwsp)}{DIGIT_VALUES.index(digits)}"
         f"{int(fold_deprecated)}{int(preserve)}"
@@ -253,9 +261,12 @@ def all_combinations_agree(text: str) -> bool:
     """Do options that `option_values` leaves out really make no difference for `text`?"""
     values = option_values(text)
     for combo in itertools.product(ZWSP_VALUES, DIGIT_VALUES, (False, True), (False, True)):
-        projected = tuple(
-            value if value in allowed else default
-            for value, allowed, default in zip(combo, values, DEFAULTS, strict=True)
+        projected = cast(
+            Combo,
+            tuple(
+                value if value in allowed else default
+                for value, allowed, default in zip(combo, values, DEFAULTS, strict=True)
+            ),
         )
         if run(text, *combo) != run(text, *projected):
             return False
