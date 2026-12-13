@@ -41,9 +41,25 @@ def fetch(url: str, target: Path) -> str:
     return hashlib.sha256(target.read_bytes()).hexdigest()
 
 
+def child(parent: ET.Element, path: str) -> ET.Element:
+    """`parent.find(path)`, failing loudly if the CLDR file lacks it."""
+    found = parent.find(path)
+    if found is None:
+        raise ValueError(f"CLDR element not found: {path}")
+    return found
+
+
+def text_at(parent: ET.Element, path: str) -> str:
+    """The text of `parent.find(path)`, failing loudly if it is missing or empty."""
+    value = child(parent, path).text
+    if value is None:
+        raise ValueError(f"CLDR element has no text: {path}")
+    return value
+
+
 def rulesets(rbnf: ET.Element) -> dict[str, str]:
     """Each %ruleset in the SpelloutRules grouping, as its verbatim rule text."""
-    text = rbnf.find(".//rulesetGrouping[@type='SpelloutRules']/rbnfRules").text
+    text = text_at(rbnf, ".//rulesetGrouping[@type='SpelloutRules']/rbnfRules")
     found = {}
     for block in re.split(r"\n(?=%)", text.strip()):
         name, _, body = block.partition(":\n")
@@ -52,21 +68,21 @@ def rulesets(rbnf: ET.Element) -> dict[str, str]:
 
 
 def extract(rbnf: ET.Element, main: ET.Element) -> dict:
-    greg = main.find(".//calendar[@type='gregorian']")
-    months = greg.find("months/monthContext[@type='format']/monthWidth[@type='wide']")
-    days = greg.find("days/dayContext[@type='format']/dayWidth[@type='wide']")
+    greg = child(main, ".//calendar[@type='gregorian']")
+    months = child(greg, "months/monthContext[@type='format']/monthWidth[@type='wide']")
+    days = child(greg, "days/dayContext[@type='format']/dayWidth[@type='wide']")
     patterns = {
-        length.get("type"): length.find("dateFormat/pattern").text
-        for length in greg.find("dateFormats").findall("dateFormatLength")
+        length.get("type"): text_at(length, "dateFormat/pattern")
+        for length in child(greg, "dateFormats").findall("dateFormatLength")
     }
     by_type = {d.get("type"): d.text for d in days}
     return {
         "spellout": rulesets(rbnf),
-        "months_wide": [m.text for m in sorted(months, key=lambda m: int(m.get("type")))],
+        "months_wide": [m.text for m in sorted(months, key=lambda m: int(m.attrib["type"]))],
         "days_wide": [by_type[d] for d in DAYS],
         "day_order": list(DAYS),
         "date_patterns": patterns,
-        "native_numbering": main.find("numbers/otherNumberingSystems/native").text,
+        "native_numbering": text_at(main, "numbers/otherNumberingSystems/native"),
     }
 
 
