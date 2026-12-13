@@ -161,3 +161,35 @@ def test_several_accepted_references(tmp_path):
         task, [item], FakeProvider("fake:echo"), ResponseCache(tmp_path / "c"), 1
     )
     assert results[0]["score"] == 1.0
+
+
+def test_raw_scores_skip_only_normalization():
+    misordered = cps(0x1781, 0x17C2, 0x17D2, 0x1798, 0x179A)
+    canonical = cps(0x1781, 0x17D2, 0x1798, 0x17C2, 0x179A)
+    assert metrics.exact(misordered, canonical, normalized=False) == 0.0
+    assert metrics.exact(misordered + "​", " " + misordered, normalized=False) == 1.0
+    assert metrics.exact("Hello  World", "hello world", normalized=False) == 1.0
+    assert metrics.boundary_f1(f"{misordered} ab", f"{canonical} ab", normalized=False) == 0.0
+    assert metrics.boundary_f1(f"{misordered} ab", f"{canonical} ab") == 1.0
+    assert metrics.chrf(misordered, canonical, normalized=False) < 100.0
+    assert metrics.chrf(misordered, canonical) == 100.0
+    assert metrics.choice("Answer: A", "A", normalized=False) == 1.0
+
+
+def test_summary_counts_answers_rescued_by_normalization(tmp_path):
+    (tmp_path / "task.toml").write_text(TASK, encoding="utf-8")
+    misordered = cps(0x1781, 0x17C2, 0x17D2, 0x1798, 0x179A)
+    canonical = cps(0x1781, 0x17D2, 0x1798, 0x17C2, 0x179A)
+    items = [  # fake:echo answers with the input word
+        {"id": "a", "input": {"word": misordered}, "reference": canonical},
+        {"id": "b", "input": {"word": canonical}, "reference": canonical},
+        {"id": "c", "input": {"word": "x"}, "reference": canonical},
+    ]
+    task = runner.load_task(tmp_path / "task.toml")
+    results, _ = runner.run(
+        task, items, FakeProvider("fake:echo"), ResponseCache(tmp_path / "c"), 1
+    )
+    assert [(r["score"], r["score_raw"]) for r in results] == [(1, 0), (1, 1), (0, 0)]
+    summary = runner.summarize(results)
+    assert summary["rescued"] == 1 and math.isclose(summary["mean_raw"], 1 / 3)
+    assert math.isclose(summary["gain"], 1 / 3) and summary["gain_ci95"][0] >= 0

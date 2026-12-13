@@ -11,6 +11,7 @@ ORACLE = Path(__file__).resolve().parent / "oracle" / "khnormal_sil.py"
 def load_oracle():
     """Return a fresh module object for the unmodified oracle."""
     spec = importlib.util.spec_from_file_location("khnormal_sil", ORACLE)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -24,7 +25,7 @@ def load_oracle_sort():
     string unchanged, so only the sort remains. The file itself is not modified.
     """
     module = load_oracle()
-    module.re = types.SimpleNamespace(
+    module.__dict__["re"] = types.SimpleNamespace(
         sub=lambda pattern, repl, string, count=0, flags=0: string,
         X=re.X,
     )

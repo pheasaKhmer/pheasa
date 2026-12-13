@@ -37,7 +37,7 @@ def files(paths: list[str]) -> Iterator[Path]:
 
 def lines(path: Path) -> Iterator[str]:
     if path.suffix == ".parquet":
-        import pyarrow.parquet  # research dependency group
+        import pyarrow.parquet  # pyright: ignore[reportMissingImports]  (research group)
 
         for batch in pyarrow.parquet.ParquetFile(path).iter_batches(columns=["text"]):
             for text in batch.column(0).to_pylist():
@@ -59,7 +59,7 @@ def codepoints(text: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("corpus", nargs="+")
     parser.add_argument("--sample", type=int, default=100)
     parser.add_argument("--out", help="write a sample of matches with context (JSON Lines)")

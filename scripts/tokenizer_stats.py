@@ -37,17 +37,17 @@ def load_tokenizer(spec: str) -> Encoder:
     if kind == "chars":
         return len
     if kind == "tiktoken":
-        import tiktoken
+        import tiktoken  # pyright: ignore[reportMissingImports]
 
         encoding = tiktoken.get_encoding(name)
         return lambda text: len(encoding.encode(text, disallowed_special=()))
     if kind == "hf":
-        from tokenizers import Tokenizer
+        from tokenizers import Tokenizer  # pyright: ignore[reportMissingImports]
 
         tokenizer = Tokenizer.from_pretrained(name)
         return lambda text: len(tokenizer.encode(text, add_special_tokens=False).ids)
     if kind == "spm":
-        import sentencepiece
+        import sentencepiece  # pyright: ignore[reportMissingImports]
 
         model = sentencepiece.SentencePieceProcessor(model_file=name)
         return lambda text: len(model.encode(text))
@@ -101,7 +101,7 @@ def measure(encode: Encoder, pairs: list[tuple[str, str]]) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("parallel", nargs="?", help="TSV or JSONL of Khmer/English pairs")
     parser.add_argument("--km", help="Khmer side as a text file, one sentence per line")
     parser.add_argument("--en", help="English side, line-aligned with --km")

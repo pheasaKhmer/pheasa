@@ -43,6 +43,18 @@ All notable changes to this project are documented here. The format follows
 - `scripts/draft_numbers_dates.py`, which drafts numbers-and-dates items by rule from
   the CLDR data, and `scripts/draft_encoding_items.py`, which drafts encoding-equivalence
   items from Khmer text. Both write only to `bench/drafts/`.
+- Benchmark results carry `score_raw`, the same scorer without `pheasa.normalize`, and
+  the `pheasa bench` summary reports the raw score and how many items score higher only
+  after normalization. Every scorer takes `normalized=False`; the reported score is
+  unchanged.
+- `scripts/promote_drafts.py`, which turns a review summary into verified dev, test and
+  held-out splits, stratified by item type, with the canary header and final IDs.
+- `scripts/draft_spelling_items.py`, which drafts spelling-correction items from a
+  person's list of correct and misspelled forms and Khmer sentences.
+- `pheasa.bench.agreement` (Cohen's kappa, Krippendorff's alpha for nominal labels with
+  missing values, mean pairwise boundary F1) and `scripts/agreement.py`, which reports
+  inter-annotator agreement per task from second-review files.
+- `make check` runs Pyright over `src`, `scripts` and `tests`.
 
 ### Changed
 

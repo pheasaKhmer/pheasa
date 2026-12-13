@@ -36,7 +36,7 @@ def stable_key(text: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("--manifest", default="data/wikipedia-km/manifest.jsonl")
     parser.add_argument("--raw", default="data/raw/wikipedia-km")
     parser.add_argument("--max", type=int, default=60, help="changed sentences to draft")

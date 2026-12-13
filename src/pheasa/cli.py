@@ -12,7 +12,7 @@ import json
 import sys
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
-from typing import TextIO
+from typing import Literal, TextIO
 
 from pheasa import __version__
 from pheasa.normalize import NORMALIZATION_VERSION, _normalize
@@ -23,7 +23,7 @@ __all__ = ["main"]
 
 
 @contextmanager
-def _text_stream(path: str | None, mode: str) -> Iterator[TextIO]:
+def _text_stream(path: str | None, mode: Literal["r", "w"]) -> Iterator[TextIO]:
     """Open `path` as UTF-8 with line endings untouched; None or '-' means stdin/stdout.
 
     The standard streams are wrapped and then detached, never closed.
@@ -131,6 +131,10 @@ def _bench_command(args: argparse.Namespace) -> int:
         print(
             f"score {summary['mean']:.3f} (95% CI {low:.3f} to {high:.3f}) "
             f"over {summary['items']} items; spent ${spent:.4f}"
+        )
+        print(
+            f"without pheasa.normalize: score {summary['mean_raw']:.3f}; "
+            f"{summary['rescued']} items score higher only after normalization"
         )
     return status
 

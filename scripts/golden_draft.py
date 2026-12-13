@@ -61,7 +61,7 @@ def write_drafts(drafts: list[dict], out: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("input")
     parser.add_argument("--source", required=True)
     parser.add_argument("--license", required=True)

@@ -1,10 +1,13 @@
-.PHONY: check lint format test validate bench
+.PHONY: check lint typecheck format test validate bench
 
-check: lint test validate bench
+check: lint typecheck test validate bench
 
 lint:
 	uv run ruff check .
 	uv run ruff format --check .
+
+typecheck:
+	uv run pyright
 
 format:
 	uv run ruff format .

@@ -30,6 +30,7 @@ def test_same_text_draws_the_same():
 
 
 def test_script_writes_comparison_page(tmp_path, capsys):
+    assert FONT is not None
     page = tmp_path / "c1.html"
     assert check.main([FONT, "--html", str(page), "--examples", "1"]) == 0
     assert "pairs draw differently" in capsys.readouterr().out

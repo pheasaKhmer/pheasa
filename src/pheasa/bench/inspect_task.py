@@ -9,6 +9,9 @@ The prompts, items, accepted references and scorers are Pheasa's own, so scores 
 Pheasa's `--dry-run` estimate and run-wide budget do not. Needs `inspect-ai` installed.
 """
 
+# inspect-ai is optional (research group); CI type-checks without it.
+# pyright: reportMissingImports=false
+
 from __future__ import annotations
 
 import os
@@ -33,7 +36,8 @@ def pheasa_scorer(name: str):
     async def score(state: TaskState, target: Target) -> Score:
         answer = state.output.completion
         value = max(score_one(answer, reference) for reference in target.target)
-        return Score(value=value, answer=answer)
+        raw = max(score_one(answer, reference, normalized=False) for reference in target.target)
+        return Score(value=value, answer=answer, metadata={"score_raw": raw})
 
     return score
 

@@ -276,7 +276,7 @@ def drafts(texts: list[tuple[str, dict]], total: int, seed: int, min_count: int)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("--wikipedia", type=Path, help="folder of <pageid>.txt articles")
     parser.add_argument("--golden", type=Path, help="verified golden fixtures (JSONL)")
     parser.add_argument("--out", required=True)

@@ -56,7 +56,10 @@ budget are `pheasa bench` features.
 ## Scoring
 
 Every scorer compares text after `pheasa.normalize`, so encoding variants never count
-as errors. Scores are means with 95% bootstrap confidence intervals. With about 100 items
+as errors. Each result also has `score_raw`, the same scorer without
+`pheasa.normalize`, as a plain exact-match evaluation would compare strings. The summary
+reports the raw mean and how many items score higher only after normalization, with a
+paired confidence interval for the difference (the analysis in `SCOPE.md`). Scores are means with 95% bootstrap confidence intervals. With about 100 items
 per task, many differences between models will not be significant, and results say so.
 
 | Scorer | Used for |
@@ -66,11 +69,28 @@ per task, many differences between models will not be significant, and results s
 | `chrf` | chrF++ (character 6-grams, word bigrams, beta 2), tested equal to sacreBLEU |
 | `boundary_f1` | Word-boundary F1 for segmentation; 0 if other characters changed |
 
+## Agreement
+
+Second reviewers return one JSONL file each, one line per item they re-checked
+(`SCOPE.md`, "Reviewer protocol"):
+
+```json
+{"id": "<task>-0007", "reviewer": "R2", "answer": "...", "valid": true}
+```
+
+`scripts/agreement.py TASK REVIEWS.jsonl ...` reports, before adjudication, agreement on
+the answer (the maintainer's reference counts as one annotator) and on the valid/invalid
+judgment: percent agreement, Cohen's kappa when exactly two annotators labelled every
+item, and Krippendorff's alpha (nominal, missing labels allowed). Word segmentation
+reports mean pairwise boundary F1 instead. A coefficient with no label variation is
+undefined and shows as `n/a`. The measures are in `pheasa.bench.agreement`.
+
 ## Rules
 
 - An item enters a test split only with `verified_by` and `verified_at`
   (`scripts/validate_items.py`). Draft items go to `drafts/` and only a person promotes
-  them.
+  them, with `scripts/promote_drafts.py` and the summary from a review page; it splits kept
+  items into dev, test and held-out, stratified by item type.
 - Every test-split file starts with the canary from `CANARY` as a header line,
   `{"canary": "..."}`. The canary is fixed and never regenerated; a test pins it.
 - Changing a task's prompt requires a new version (checked by `make check`) and a
