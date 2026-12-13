@@ -121,7 +121,7 @@ def run(
         key = cache_key(provider.name, task.name, task.version, prompt, _params(task, lang))
         entry, cost = cache.get(key), 0.0
         cached = entry is not None
-        if not cached:
+        if entry is None:
             worst = provider.cost(provider.max_tokens_for(prompt), task.max_tokens)
             if spent + worst > max_usd:
                 raise BudgetExceeded(spent, results)

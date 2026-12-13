@@ -117,6 +117,7 @@ def validate(text: str, *, start_of_text: bool = True) -> tuple[Issue, ...]:
             continue
         if _KEYS.get(ch) is Key.BASE or ch == DOTTED_CIRCLE:
             m = _SYLLABLE.match(text, i)
+            assert m is not None, "_SYLLABLE matches at every base"
             cluster, shifter = m.group(1), m.group(2)
             after = text[m.end(2) : m.end(2) + 2] if shifter else ""
             if shifter and shifter.endswith(ZWNJ) and not _zwnj_allowed(cluster, shifter[0], after):
