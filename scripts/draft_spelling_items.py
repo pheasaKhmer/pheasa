@@ -115,7 +115,7 @@ def drafts(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("pairs", type=Path)
     parser.add_argument("--wikipedia", type=Path, help="folder of <pageid>.txt articles")
     parser.add_argument("--golden", type=Path, help="verified golden fixtures (JSONL)")

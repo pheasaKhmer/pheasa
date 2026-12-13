@@ -79,7 +79,7 @@ def promote(item: dict, new_id: str, verified_by: str, verified_at: str) -> dict
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("task")
     parser.add_argument("drafts", type=Path)
     parser.add_argument("--review", type=Path, required=True)

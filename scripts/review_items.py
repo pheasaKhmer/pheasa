@@ -80,7 +80,7 @@ def item_box(item: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("drafts")
     parser.add_argument("--tasks", default="bench/tasks")
     parser.add_argument("--html", required=True)

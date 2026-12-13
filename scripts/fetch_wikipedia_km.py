@@ -50,7 +50,7 @@ def random_titles(count: int) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("--pages", type=int, default=100)
     parser.add_argument("--raw", default="data/raw/wikipedia-km")
     parser.add_argument("--manifest", default="data/wikipedia-km/manifest.jsonl")

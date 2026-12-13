@@ -235,7 +235,7 @@ def drafts(cldr: dict, instructions_km: dict, seed: int, total: int) -> list[dic
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("--out", required=True)
     parser.add_argument("--instructions-km", help="local TOML of draft Khmer instructions")
     parser.add_argument("--count", type=int, default=250)

@@ -28,7 +28,7 @@ def codepoints(text: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("corpus", nargs="*", default=["data/raw/wikipedia-km"])
     parser.add_argument("--top", type=int, default=10)
     args = parser.parse_args(argv)

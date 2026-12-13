@@ -32,7 +32,7 @@ def one_substitution(a: str, b: str) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("corpus")
     parser.add_argument("--pairs", type=int, default=10, help="pairs of each kind")
     parser.add_argument("--min-count", type=int, default=50)

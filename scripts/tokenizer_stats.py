@@ -101,7 +101,7 @@ def measure(encode: Encoder, pairs: list[tuple[str, str]]) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("parallel", nargs="?", help="TSV or JSONL of Khmer/English pairs")
     parser.add_argument("--km", help="Khmer side as a text file, one sentence per line")
     parser.add_argument("--en", help="English side, line-aligned with --km")

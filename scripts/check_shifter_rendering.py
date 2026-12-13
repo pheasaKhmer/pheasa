@@ -127,7 +127,7 @@ def check(path: str, examples_per_vowel: int) -> tuple[str, Counter, Counter, li
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("fonts", nargs="+", help="font files (.ttf, .otf, .ttc)")
     parser.add_argument("--html", help="write a side-by-side page of differing pairs")
     parser.add_argument("--examples", type=int, default=2, help="examples per vowel in --html")
