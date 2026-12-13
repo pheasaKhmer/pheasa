@@ -69,6 +69,22 @@ per task, many differences between models will not be significant, and results s
 | `chrf` | chrF++ (character 6-grams, word bigrams, beta 2), tested equal to sacreBLEU |
 | `boundary_f1` | Word-boundary F1 for segmentation; 0 if other characters changed |
 
+## Agreement
+
+Second reviewers return one JSONL file each, one line per item they re-checked
+(`SCOPE.md`, "Reviewer protocol"):
+
+```json
+{"id": "<task>-0007", "reviewer": "R2", "answer": "...", "valid": true}
+```
+
+`scripts/agreement.py TASK REVIEWS.jsonl ...` reports, before adjudication, agreement on
+the answer (the maintainer's reference counts as one annotator) and on the valid/invalid
+judgment: percent agreement, Cohen's kappa when exactly two annotators labelled every
+item, and Krippendorff's alpha (nominal, missing labels allowed). Word segmentation
+reports mean pairwise boundary F1 instead. A coefficient with no label variation is
+undefined and shows as `n/a`. The measures are in `pheasa.bench.agreement`.
+
 ## Rules
 
 - An item enters a test split only with `verified_by` and `verified_at`

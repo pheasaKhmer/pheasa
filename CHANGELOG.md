@@ -51,6 +51,10 @@ All notable changes to this project are documented here. The format follows
   held-out splits, stratified by item type, with the canary header and final IDs.
 - `scripts/draft_spelling_items.py`, which drafts spelling-correction items from a
   person's list of correct and misspelled forms and Khmer sentences.
+- `pheasa.bench.agreement` (Cohen's kappa, Krippendorff's alpha for nominal labels with
+  missing values, mean pairwise boundary F1) and `scripts/agreement.py`, which reports
+  inter-annotator agreement per task from second-review files.
+- `make check` runs Pyright over `src`, `scripts` and `tests`.
 
 ### Changed
 
