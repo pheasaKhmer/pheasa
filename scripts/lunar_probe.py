@@ -37,7 +37,7 @@ def files(paths: list[str]) -> Iterator[Path]:
 
 def lines(path: Path) -> Iterator[str]:
     if path.suffix == ".parquet":
-        import pyarrow.parquet  # research dependency group
+        import pyarrow.parquet  # pyright: ignore[reportMissingImports]  (research group)
 
         for batch in pyarrow.parquet.ParquetFile(path).iter_batches(columns=["text"]):
             for text in batch.column(0).to_pylist():

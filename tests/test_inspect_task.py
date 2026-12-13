@@ -1,5 +1,8 @@
 """The Inspect exporter (D-014). Skipped where inspect-ai is not installed (as in CI)."""
 
+# inspect-ai is optional (research group); CI type-checks without it.
+# pyright: reportMissingImports=false
+
 import json
 
 import pytest

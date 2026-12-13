@@ -37,17 +37,17 @@ def load_tokenizer(spec: str) -> Encoder:
     if kind == "chars":
         return len
     if kind == "tiktoken":
-        import tiktoken
+        import tiktoken  # pyright: ignore[reportMissingImports]
 
         encoding = tiktoken.get_encoding(name)
         return lambda text: len(encoding.encode(text, disallowed_special=()))
     if kind == "hf":
-        from tokenizers import Tokenizer
+        from tokenizers import Tokenizer  # pyright: ignore[reportMissingImports]
 
         tokenizer = Tokenizer.from_pretrained(name)
         return lambda text: len(tokenizer.encode(text, add_special_tokens=False).ids)
     if kind == "spm":
-        import sentencepiece
+        import sentencepiece  # pyright: ignore[reportMissingImports]
 
         model = sentencepiece.SentencePieceProcessor(model_file=name)
         return lambda text: len(model.encode(text))

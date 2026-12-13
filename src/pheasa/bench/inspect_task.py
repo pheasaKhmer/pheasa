@@ -9,6 +9,9 @@ The prompts, items, accepted references and scorers are Pheasa's own, so scores 
 Pheasa's `--dry-run` estimate and run-wide budget do not. Needs `inspect-ai` installed.
 """
 
+# inspect-ai is optional (research group); CI type-checks without it.
+# pyright: reportMissingImports=false
+
 from __future__ import annotations
 
 import os
