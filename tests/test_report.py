@@ -152,7 +152,7 @@ def test_report_nfc_segments(text):
 
 def test_report_rejects_bad_options():
     with pytest.raises(ValueError, match="zwsp"):
-        normalize("", report=True, zwsp="remove")
+        normalize("", report=True, zwsp="remove")  # pyright: ignore[reportCallIssue, reportArgumentType]
 
 
 @settings(max_examples=1000)
