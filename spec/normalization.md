@@ -1,6 +1,7 @@
 # Pheasa Khmer normalization specification
 
-**Status:** `NORMALIZATION_VERSION = "1"` (pheasa 0.1.0), fixed 2026-09-30 (D-013)
+**Status:** `NORMALIZATION_VERSION = "2"` (unreleased; D-018). Version 1 is pheasa 0.1.0,
+fixed 2026-09-30 (D-013).
 **Unicode version:** 18.0.0 (see D-006)
 **Scope:** Modern Khmer (`km`). Middle Khmer (`xhm`) is out of scope for version 1.
 
@@ -30,10 +31,11 @@ spec follows UTN61 and records the conflict (see Conflicts).
 `normalize(text, **options)` runs these stages. Stages 2 and 3 are the UTN61 core and
 must match the SIL oracle. Stages 1 and 4 are Pheasa's own policy.
 
-Execution order is 1.1, Stage 4, 1.3 (NFC), Stage 2, Stage 3. Stage 4 is numbered last
-because it is optional, but it runs before NFC and before clustering. Removing a ZWSP or
-U+17B4 can join a coeng to the next base or expose `<17DD 17D2>` to NFC, so running the
-options last would give output that changes when normalized again.
+Execution order is Stage 4, 1.1, 1.3 (NFC), Stage 2, Stage 3. Stage 4 is numbered last
+because it is optional, but it runs before the pre-clean rules and before clustering.
+Removing a ZWSP or U+17B4 can join a coeng to the next base, expose `<17DD 17D2>` to NFC
+or leave a U+FEFF at the start of the text, so running the options later would give
+output that changes when normalized again. Version 1 ran rule 1.1 before Stage 4 (D-018).
 
 ```
 1. pre-clean   BOM, NFC                            (Pheasa policy)
@@ -49,7 +51,7 @@ options last would give output that changes when normalized again.
 
 | # | Rule | Default | Source |
 |---|---|---|---|
-| 1.1 | Remove U+FEFF at the start of the text. A run of them (for example from concatenated files) is removed as a whole, so that normalizing twice gives the same result. | on | TUS §23.8. Since Unicode 3.2, U+FEFF is used only as a byte order mark and not as a zero-width no-break space. |
+| 1.1 | Remove U+FEFF at the start of the text. A run of them (for example from concatenated files) is removed as a whole, so that normalizing twice gives the same result. The rule runs after Stage 4, so a U+FEFF is at the start if only characters that an option removes come before it (ZWSP with `zwsp="strip"`, U+17B4 and U+17B5 with `fold_deprecated`). Characters an option keeps or replaces, such as the space from `zwsp="space"`, are text. | on | TUS §23.8. Since Unicode 3.2, U+FEFF is used only as a byte order mark and not as a zero-width no-break space. |
 | 1.2 | U+FEFF elsewhere is preserved and flagged. | on | Same as 1.1. Mid-text use is ambiguous, so it is not silently removed. |
 | 1.3 | Apply NFC. | on | UAX15. For Khmer text NFC is nearly a no-op: no Khmer character decomposes, and only U+17D2 (ccc=9) and U+17DD (ccc=230) have a non-zero combining class (UCD; UTN61 p. 27). NFC runs for the benefit of non-Khmer text in mixed strings. |
 
@@ -175,7 +177,7 @@ sequences. See D-009.
 
 Everything here is outside UTN61's scope. Anything that removes or rewrites visible
 information is off by default. Each option is a per-character substitution applied
-after rule 1.1 and before rule 1.3 (see Pipeline). An unknown option value raises
+before rules 1.1 and 1.3 (see Pipeline). An unknown option value raises
 `ValueError`.
 
 | Option | Default | Behavior | Source |
@@ -326,8 +328,13 @@ alphabet the test uses.
 
 ## Output stability
 
-`NORMALIZATION_VERSION = "1"` fixes the behavior described here. Any change to the
+`NORMALIZATION_VERSION = "2"` fixes the behavior described here. Any change to the
 output for any input needs a new version, a CHANGELOG entry, and a DECISIONS entry.
+
+| Version | Release | Change |
+|---|---|---|
+| 1 | pheasa 0.1.0 | First fixed rule set (D-013). |
+| 2 | unreleased | Rule 1.1 runs after Stage 4, so a U+FEFF left at the start by an option is removed (D-018). Output differs from version 1 only for text that, with `zwsp="strip"` or `fold_deprecated`, starts with removed characters followed by U+FEFF. |
 The Rust port in `rust/` implements the same rules and carries the same version (D-015);
 a new version applies to both.
 

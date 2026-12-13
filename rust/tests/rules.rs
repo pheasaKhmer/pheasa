@@ -12,7 +12,7 @@ fn cps(code_points: &[u32]) -> String {
 
 #[test]
 fn public_api() {
-    assert_eq!(NORMALIZATION_VERSION, "1");
+    assert_eq!(NORMALIZATION_VERSION, "2");
     assert_eq!(normalize("abc"), normalize_with("abc", Options::default()));
 }
 
@@ -252,6 +252,22 @@ fn option_examples() {
             &[0x1780, 0x17DD, 0x17B4, 0x17D2, 0x1781],
             &[0x1780, 0x17D2, 0x17DD, 0x1781],
         ),
+        // ... and before rule 1.1: a BOM behind removed characters is leading (Q-021)
+        (zwsp(Zwsp::Strip), &[0x200B, 0xFEFF], &[]),
+        (zwsp(Zwsp::Strip), &[0x200B, 0xFEFF, 0x61], &[0x61]),
+        (
+            zwsp(Zwsp::Strip),
+            &[0xFEFF, 0x200B, 0xFEFF, 0x200B, 0x61],
+            &[0x61],
+        ),
+        (fold, &[0x17B4, 0xFEFF, 0x1780], &[0x1780]),
+        // A space, or a kept ZWSP, is text, so the BOM after it is not leading (rule 1.2)
+        (
+            zwsp(Zwsp::Space),
+            &[0x200B, 0xFEFF, 0x61],
+            &[0x20, 0xFEFF, 0x61],
+        ),
+        (fold, &[0x17B5, 0x200B, 0xFEFF], &[0x200B, 0xFEFF]),
     ];
     for &(options, source, expected) in examples {
         assert_eq!(

@@ -25,7 +25,7 @@ All notable changes to this project are documented here. The format follows
 - `pheasa.bench.inspect_task`: run any benchmark task in Inspect with Pheasa's scorers (D-014).
 - A Rust port of `normalize` in `rust/` (crate `pheasa`, D-015), for places without
   Python such as keyboards on phones. It gives the same output as the Python package for
-  every option, under the same `NORMALIZATION_VERSION`, and is tested against 24,040
+  every option, under the same `NORMALIZATION_VERSION`, and is tested against 24,540
   inputs whose outputs `scripts/export_rust_fixtures.py` writes from the Python
   implementation (`make check` fails if they are out of date). CI runs `cargo fmt`,
   `cargo clippy` and `cargo test`. The report and `validate` are not ported yet.
@@ -62,6 +62,16 @@ All notable changes to this project are documented here. The format follows
   benchmark v2 (D-017); their specs stay in `bench/tasks/`.
 - The landscape report records SEA-HELM's Khmer datasets: SEA-NLI is marked native,
   SEA-IFEval and SEA MT-Bench human-translated.
+
+### Fixed
+
+- **Breaking: `NORMALIZATION_VERSION` is now `"2"` (D-018).** With `zwsp="strip"` or
+  `fold_deprecated=True`, a byte order mark behind a removed ZWSP, U+17B4 or U+17B5 at
+  the start of the text was kept, and only a second pass removed it, so `normalize` was
+  not idempotent: `normalize("\u200b\ufeffa", zwsp="strip")` gave `"\ufeffa"`. Rule
+  1.1 now runs after the options, in the Python package, its report and the Rust crate.
+  Output changes only for text that starts that way; default options are not affected.
+  Hashes of such text stored under version 1 no longer match.
 
 ## [0.1.0] - 2026-09-30
 

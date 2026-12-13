@@ -48,7 +48,7 @@ use unicode_normalization::{IsNormalized, UnicodeNormalization, is_nfc_quick};
 /// Python's `pheasa.NORMALIZATION_VERSION` has the same value, and both implementations
 /// give the same output for it. Any change to the output for any input needs a new
 /// version (D-013). Store the version next to anything you hash.
-pub const NORMALIZATION_VERSION: &str = "1";
+pub const NORMALIZATION_VERSION: &str = "2";
 
 const BOM: char = '\u{FEFF}';
 const ZWSP: char = '\u{200B}';
@@ -158,16 +158,18 @@ fn convert(digit: char, from: [char; 10], to: [char; 10]) -> char {
         .map_or(digit, |value| to[value])
 }
 
-/// Rule 1.1, the Stage 4 options, then rule 1.3 (the spec's execution order).
+/// The Stage 4 options, rule 1.1, then rule 1.3 (the spec's execution order).
 fn pre_clean(text: &str, options: Options) -> Vec<char> {
-    // Rule 1.1: a leading byte order mark (or a run of them) is not text.
-    // Source: TUS 18.0 §23.8
-    let text = text.trim_start_matches(BOM);
     // Stage 4 runs here so that its output is normalized like any other text.
     let mut chars = Vec::with_capacity(text.len());
     for ch in text.chars() {
         options.substitute(ch, &mut chars);
     }
+    // Rule 1.1: a leading byte order mark (or a run of them) is not text. It runs after
+    // Stage 4, so a BOM is leading if only characters an option removes come before it.
+    // Stage 4 never makes or changes a BOM. Source: TUS 18.0 §23.8
+    let leading = chars.iter().take_while(|&&ch| ch == BOM).count();
+    chars.drain(..leading);
     // Rule 1.3. Source: UAX #15. The quick check answers "yes" only for text that is
     // already NFC, which is most text.
     if is_nfc_quick(chars.iter().copied()) == IsNormalized::Yes {

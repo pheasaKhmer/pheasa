@@ -323,3 +323,32 @@ licensed references while FLORES and NTREX already exist. Fewer, larger tasks, r
 because the benchmark's point is breadth across skills specific to Khmer.
 
 **Decided by:** the human, 2026-11-23.
+
+## D-018 · 2026-11-23 · Normalization version 2: rule 1.1 runs after the options
+
+**Context:** `normalize` must be idempotent (spec test requirement 2). Rule 1.1 removed the
+leading run of U+FEFF before the Stage 4 options ran, so with `zwsp="strip"` or
+`fold_deprecated=True` a BOM behind a removed ZWSP, U+17B4 or U+17B5 became leading but
+survived the first pass, and the second pass removed it: `normalize("​﻿a",
+zwsp="strip")` gave `"﻿a"`, then `"a"` (Q-021, found by the option property test).
+The Rust port had the same order. Fixing it changes output, so it needs a new version
+(D-013).
+
+**Choice:** `NORMALIZATION_VERSION = "2"`, in which rule 1.1 runs after Stage 4: a U+FEFF
+counts as leading if only characters that an option removes come before it. Characters
+an option keeps or replaces, such as the space from `zwsp="space"`, are text, and a BOM
+after them stays (rule 1.2). Stage 4 never makes or changes a BOM, so the output differs
+from version 1 only for text that starts with removed characters followed by U+FEFF;
+default options are not affected. The Python package, its report and the Rust crate all
+change, and a new section of the Rust parity fixtures (500 inputs, 24,540 in all) covers
+these inputs.
+
+**Alternatives:** Keeping rule 1.1 first and making it skip the characters an option will
+remove, rejected because it gives the same output but repeats the option tables in a
+second place. Running rule 1.1 both before and after Stage 4, rejected because the second
+run alone gives the same result. Documenting the case as a known non-idempotent input,
+rejected because hashing normalized text relies on idempotence. Leaving version 1 and
+calling the change a bug fix, rejected because any change to output needs a new version
+(D-013).
+
+**Decided by:** engineering. Releasing version 2 waits for the maintainer's approval.

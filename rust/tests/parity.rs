@@ -175,7 +175,7 @@ fn fixture_matches_this_normalization_version() {
 fn fixture_covers_every_section() {
     let cases = load().cases;
     assert!(cases.len() >= 20_000, "only {} cases", cases.len());
-    for section in ["g", "c", "k", "m", "w", "u", "o", "t", "s", "b"] {
+    for section in ["g", "c", "k", "m", "w", "u", "o", "t", "s", "b", "e"] {
         assert!(
             cases.iter().any(|case| case.section == section),
             "no cases in section {section}"

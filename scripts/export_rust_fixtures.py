@@ -152,6 +152,17 @@ def bom_text(rng: random.Random) -> str:
     return tn.BOM * rng.randrange(1, 4) + rest(rng)
 
 
+def exposed_bom_text(rng: random.Random) -> str:
+    """Byte order marks mixed with characters an option removes, then other text.
+
+    The options run before rule 1.1, so removing ZWSP, 17B4 or 17B5 can make a BOM
+    leading (Q-021).
+    """
+    run = rng.choices([tn.BOM, tn.ZWSP, "\u17b4", "\u17b5"], k=rng.randrange(1, 6))
+    rest = rng.choice([text_of(to.OPTION_ALPHABET), text_of(tn.KHMER_TEXT_ALPHABET), u_text])
+    return "".join(run) + rest(rng)
+
+
 # Generated sections: code, description, number of distinct inputs, generator.
 GENERATED: list[tuple[str, str, int, Sample]] = [
     ("k", "Khmer text (khmer_text)", 5000, text_of(tn.KHMER_TEXT_ALPHABET)),
@@ -162,6 +173,7 @@ GENERATED: list[tuple[str, str, int, Sample]] = [
     ("t", "one token per sort key, shuffled", 2000, typing_order),
     ("s", "other scripts mixed with Khmer", 2000, script_text),
     ("b", "leading byte order marks", 500, bom_text),
+    ("e", "byte order marks behind characters an option removes", 500, exposed_bom_text),
 ]
 
 
